@@ -33,7 +33,7 @@
 
 
 # examination_rubric: Stores examination assessment criteria, descriptions and maximum marks.
-    # Its criteria are used during the evaluation of a student's booking.
+    # Its criteria are used during the evaluation of a student's booking
 
 from flask_sqlalchemy import SQLAlchemy
 
