@@ -1,19 +1,56 @@
+# user: Stores user credentials, role, account status and registration date.
+    # user -> booking:
+    # One student can make multiple bookings.
+
+
+# examiner_profile: Stores examiner details, department and admin approval status.
+    # examiner_profile -> examination_slot:
+    # One examiner can create multiple examination slots.
+
+
+# course: Stores course code, course name and description.
+    # course -> examination:
+    # One course can have multiple examinations.
+
+
+# booking: Stores student bookings, selected examination slots and booking status.
+    # booking -> evaluation:
+    # One booking can have one evaluation.
+
+
+# examination_slot: Stores examination timings, assigned examiner, capacity and availability.
+    # examination_slot -> booking:
+    # One slot can have multiple student bookings.
+
+
+# evaluation: Stores the marks, remarks and evaluation date for each booking.
+    # The examiner uses the examination's rubric criteria to evaluate the student.
+
+
+# examination: Stores examination details, associated course, status and booking timelines.
+    # examination -> examination_rubric:
+    # One examination can have multiple evaluation criteria.
+
+
+# examination_rubric: Stores examination assessment criteria, descriptions and maximum marks.
+    # Its criteria are used during the evaluation of a student's booking.
+
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
 class user(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
-    username = db.column(db.String(80), unique=True, nullable=False)
+    username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
-    role =  db.Column(db.String(20), nullable=False, default='user')
+    role = db.Column(db.String(20), nullable=False)
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
 
-class examinerprofile(db.Model):
+class examiner_profile(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
-    user_id = db.Column(db.String(50), db.ForeignKey('user.id'), nullable=False)
+    user_id = db.Column(db.Integer(), db.ForeignKey('user.id'), unique=True, nullable=False)
     department = db.Column(db.String(100), nullable=False)
     approval_status = db.Column(db.String(20), nullable=False, default='pending')
 
@@ -25,14 +62,41 @@ class course(db.Model):
 
 class booking(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
-    student_id = db.Column(db.String(50), db.ForeignKey('user.id'), nullable=False)
-    slot_id = db.Column(db.String(50), db.ForeignKey('slot.id'), nullable=False)
+    student_id = db.Column(db.Integer(), db.ForeignKey('user.id'), nullable=False)
+    slot_id = db.Column(db.Integer(), db.ForeignKey('examination_slot.id'), nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Not Confirmed')
     booked_at = db.Column(db.DateTime, default=db.func.current_timestamp())
 
+class examination_slot(db.Model):
+    id = db.Column(db.Integer(), primary_key=True)
+    examination_id = db.Column(db.Integer(), db.ForeignKey('examination.id'), nullable=False)
+    examiner_id = db.Column(db.Integer(), db.ForeignKey('examiner_profile.id'), nullable=False)
+    start_time = db.Column(db.DateTime, nullable=False)
+    end_time = db.Column(db.DateTime, nullable=False)
+    capacity = db.Column(db.Integer(), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='Available')
+
 class evaluation(db.Model):
-    id = db.Column(db.String(50), primary_key=True)
-    booking_id = db.Column(db.Integer(), db.ForeignKey('booking.id'), nullable=False)
+    id = db.Column(db.Integer(), primary_key=True)
+    booking_id = db.Column(db.Integer(), db.ForeignKey('booking.id'), unique=True, nullable=False)
     marks = db.Column(db.Float, nullable=False)
     remarks = db.Column(db.Text, nullable=True)
     evaluated_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+class examination(db.Model):
+    id = db.Column(db.Integer(), primary_key=True)
+    course_id = db.Column(db.Integer(), db.ForeignKey('course.id'), nullable=False)
+    exam_name = db.Column(db.String(120), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    status = db.Column(db.String(20), nullable=False, default='Scheduled')
+    slot_creation_start = db.Column(db.DateTime, nullable=False)
+    slot_creation_end = db.Column(db.DateTime, nullable=False)
+    booking_start = db.Column(db.DateTime, nullable=False)
+    booking_end = db.Column(db.DateTime, nullable=False)
+
+class examination_rubric(db.Model):
+    id = db.Column(db.Integer(), primary_key=True)
+    examination_id = db.Column(db.Integer(), db.ForeignKey('examination.id'), nullable=False)
+    criterion = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    max_marks = db.Column(db.Float, nullable=False)
