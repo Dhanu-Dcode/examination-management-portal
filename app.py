@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect, url_for
 from models import db, user, examiner_profile
-from werkzeug.security import generate_password_hash
-from flask_login import LoginManager
+from werkzeug.security import generate_password_hash, check_password_hash
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = 'emp-dev-secret-key'
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maindb.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
@@ -18,7 +19,7 @@ with app.app_context():
 
 @login_manager.user_loader
 def load_user(user_id):
-    return user.query.get(int(user_id))
+    return db.session.get(user, int(user_id))
 
 @app.route("/")
 def home():
@@ -65,6 +66,55 @@ def register():
         return "Registration successful!"
 
     return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        email = request.form["email"]
+        password = request.form["password"]
+
+        existing_user = user.query.filter_by(email=email).first()
+        if existing_user and check_password_hash(existing_user.password_hash, password):
+            login_user(existing_user)
+            if existing_user.role == "admin":
+                return redirect(url_for("admin_dashboard"))
+            elif existing_user.role == "examiner":
+                return redirect(url_for("examiner_dashboard"))
+            elif existing_user.role == "student":
+                return redirect(url_for("student_dashboard"))
+        else:
+            return "Invalid email or password!"
+    return render_template("login.html")
+
+@app.route("/admin")
+@login_required
+def admin_dashboard():
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    return "Welcome to the Admin Dashboard!"
+
+@app.route("/examiner")
+@login_required
+def examiner_dashboard():
+    if current_user.role != "examiner":
+        return "Access denied!", 403
+    profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
+    if not profile or profile.approval_status != "approved":
+        return "Your account is in Pending status. Please wait for approval!"
+    return "Welcome to the Examiner Dashboard!"
+
+@app.route("/student")
+@login_required
+def student_dashboard():
+    if current_user.role != "student":
+        return "Access denied!", 403
+    return "Welcome to the Student Dashboard!"
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return "Logged out successfully!"
 
 if __name__ == "__main__":
     app.run(debug=True)
