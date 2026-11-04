@@ -36,7 +36,8 @@
     # Its criteria are used during the evaluation of a student's booking
 
 from flask_sqlalchemy import SQLAlchemy
-from flask_login import UserMixin # It gives your existing user model some built-in properties and methods that Flask-Login needs to manage user accounts
+from flask_login import UserMixin 
+#It gives your existing user model some built-in properties and methods that Flask-Login needs to manage user accounts. s
 db = SQLAlchemy()
 
 class user(UserMixin, db.Model):
