@@ -13,3 +13,6 @@ venv/
 *.db
 *.sqlite
 *.sqlite3
+
+.vscode/
+*.json
