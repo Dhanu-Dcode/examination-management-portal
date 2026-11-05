@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h1>Admin Dashboard</h1>
+    <p>Welcome, {{ current_user.username }}!</p>
+    <hr>
+    <h3>System Overview</h3>
+    <div class="row mt-3">
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Total Courses</h5>
+                <p>{{ total_courses }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Total Examinations</h5>
+                <p>{{ total_examinations }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Total Examiners</h5>
+                <p>{{ total_examiners }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Total Students</h5>
+                <p>{{ total_students }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Total Examination Slots</h5>
+                <p>{{ total_slots }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Total Bookings</h5>
+                <p>{{ total_bookings }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

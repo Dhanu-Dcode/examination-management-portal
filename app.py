@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, redirect, url_for
-from models import db, user, examiner_profile
+from models import (db, user, examiner_profile, course, examination, examination_slot, booking)
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 
@@ -91,7 +91,14 @@ def login():
 def admin_dashboard():
     if current_user.role != "admin":
         return "Access denied!", 403
-    return "Welcome to the Admin Dashboard!"
+    t_courses = course.query.count()
+    t_examinations = examination.query.count()
+    t_examiners = examiner_profile.query.count()
+    t_students = user.query.filter_by(role="student").count()
+    t_slots = examination_slot.query.count()
+    t_bookings = booking.query.count()
+    return render_template("admin_dashboard.html", total_courses=t_courses, total_examinations=t_examinations, total_examiners=t_examiners, total_students=t_students, total_slots=t_slots, total_bookings=t_bookings)
+
 
 @app.route("/examiner")
 @login_required
