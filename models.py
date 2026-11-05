@@ -48,18 +48,22 @@ class user(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False)
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    examiner_profile = db.relationship("examiner_profile", backref="user", uselist=False)
+    bookings = db.relationship("booking", backref="student", lazy=True)
 
 class examiner_profile(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column(db.Integer(), db.ForeignKey('user.id'), unique=True, nullable=False)
     department = db.Column(db.String(100), nullable=False)
     approval_status = db.Column(db.String(20), nullable=False, default='pending')
+    slots = db.relationship('examination_slot', backref='examiner')
 
 class course(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     course_code = db.Column(db.String(20), unique=True, nullable=False)
     course_name = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text, nullable=True)
+    examinations = db.relationship('examination', backref='course')
 
 class booking(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
@@ -67,6 +71,7 @@ class booking(db.Model):
     slot_id = db.Column(db.Integer(), db.ForeignKey('examination_slot.id'), nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Not Confirmed')
     booked_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+    evaluation = db.relationship("evaluation", backref="booking", uselist=False)
 
 class examination_slot(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
@@ -76,6 +81,7 @@ class examination_slot(db.Model):
     end_time = db.Column(db.DateTime, nullable=False)
     capacity = db.Column(db.Integer(), nullable=False)
     status = db.Column(db.String(20), nullable=False, default='Available')
+    bookings = db.relationship('booking', backref='slot')
 
 class evaluation(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
@@ -94,6 +100,8 @@ class examination(db.Model):
     slot_creation_end = db.Column(db.DateTime, nullable=False)
     booking_start = db.Column(db.DateTime, nullable=False)
     booking_end = db.Column(db.DateTime, nullable=False)
+    slots = db.relationship('examination_slot', backref='examination')
+    rubrics = db.relationship('examination_rubric', backref='examination')
 
 class examination_rubric(db.Model):
     id = db.Column(db.Integer(), primary_key=True)

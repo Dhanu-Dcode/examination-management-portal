@@ -1,3 +1,4 @@
+#This is where we run to create our main admin account
 from app import app
 from models import db, user
 from werkzeug.security import generate_password_hash
