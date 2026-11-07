@@ -127,6 +127,29 @@ def add_course():
         return redirect(url_for("manage_courses"))
     return render_template("add_course.html")
 
+@app.route("/admin/courses/edit/<int:course_id>", methods=["GET", "POST"])
+@login_required
+def edit_course(course_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_course = course.query.get_or_404(course_id) #get_or_404() searches for a database record using its primary key
+    if request.method == "POST":
+        selected_course.course_code = request.form["course_code"]
+        selected_course.course_name = request.form["course_name"]
+        selected_course.description = request.form["description"]
+        db.session.commit()
+        return redirect(url_for("manage_courses"))
+    return render_template("edit_course.html", selected_course=selected_course)
+
+@app.route("/admin/courses/delete/<int:course_id>", methods=["POST"])
+@login_required
+def  delete_course(course_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_course = course.query.get_or_404(course_id)
+    db.session.delete(selected_course)
+    db.session.commit()
+    return redirect(url_for("manage_courses"))
 @app.route("/examiner")
 @login_required
 def examiner_dashboard():
