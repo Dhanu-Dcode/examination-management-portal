@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Examinations{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Manage Examinations</h2>
+    <a href="#" class="btn-primary mb-3">Add New Examination</a>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Course</th>
+                <th>Examination Name</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {% for exam in examinations %}
+
+            <tr>
+                <td>{{ exam.id }}</td>
+                <td>{{ exam.course.course_name }}</td>
+                <td>{{ exam.exam_name }}</td>
+                <td>{{ exam.status }}</td>
+                <td>
+                    Edit | Delete
+                </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="5">No examinations available.</td>
+            </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

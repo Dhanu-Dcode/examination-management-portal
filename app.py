@@ -2,6 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for
 from models import (db, user, examiner_profile, course, examination, examination_slot, booking)
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'emp-dev-secret-key'
@@ -150,6 +151,33 @@ def  delete_course(course_id):
     db.session.delete(selected_course)
     db.session.commit()
     return redirect(url_for("manage_courses"))
+
+@app.route("/admin/examinations")
+@login_required
+def manage_examinations():
+    if current_user.role != "admin":
+        return "Access denied", 403
+    examinations = examination.query.all()
+    return render_template("examinations.html", examinations=examinations)
+
+@app.route("/admin/examinations/add", methods=["GET", "POST"])
+@login_required
+def add_examination():
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    courses = course.query.all()
+    if request.method == "POST":
+        course_id = request.form["course_id"]
+        exam_name = request.form["exam_name"]
+        description = request.form["description"]
+        status = request.form["status"]
+
+        new_exam = examination(course_id=course_id, exam_name=exam_name, description=description,status=status, slot_creation_start=datetime.fromisoformat(request.form["slot_creation_start"]), slot_creation_end=datetime.fromisoformat(request.form["slot_creation_end"]), booking_start=datetime.fromisoformat(request.form["booking_start"]), booking_end=datetime.fromisoformat(request.form["booking_end"]))
+        db.add(new_exam)
+        db.session.commit()
+        return redirect(url_for("manage_examinations"))
+    return render_template("add_examination.html", courses=courses)
+
 @app.route("/examiner")
 @login_required
 def examiner_dashboard():
