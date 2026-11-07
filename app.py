@@ -99,6 +99,33 @@ def admin_dashboard():
     t_bookings = booking.query.count()
     return render_template("admin_dashboard.html", total_courses=t_courses, total_examinations=t_examinations, total_examiners=t_examiners, total_students=t_students, total_slots=t_slots, total_bookings=t_bookings)
 
+@app.route("/admin/courses")
+@login_required
+def manage_courses():
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    courses = course.query.all()
+    return render_template("courses.html", courses=courses)
+
+@app.route("/admin/courses/add", methods=["GET", "POST"])
+@login_required
+def add_course():
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    if request.method == "POST":
+        course_code = request.form["course_code"]
+        course_name = request.form["course_name"]
+        description = request.form["description"]
+        existing_course = course.query.filter_by(course_code=course_code).first()
+        if existing_course:
+            return "Course code already exists!"
+        
+        new_course = course(course_code=course_code, course_name=course_name, description=description)
+        db.session.add(new_course)
+        db.session.commit()
+
+        return redirect(url_for("manage_courses"))
+    return render_template("add_course.html")
 
 @app.route("/examiner")
 @login_required

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Courses{% endblock %}
+
+{% block content %}
+<h1>Manage Course</h1>
+<a href="/admin/courses/add">Add New Course</a>
+<hr>
+<table border="1" cellpadding="10">
+    <tr>
+        <th>ID</th>
+        <th>Course Code</th>
+        <th>Course Name</th>
+        <th>Description</th>
+        <th>Actions</th>
+    </tr>
+    {% for c in courses %}
+    <tr>
+        <td>{{ c.id }}</td>
+        <td>{{ c.course_code }}</td>
+        <td>{{ c.course_name }}</td>
+        <td>{{ c.description }}</td>
+        <td>
+            <a href="/admin/courses/edit/{{ c.id }}">Edit</a>
+            <a href="/admin/courses/delete/{{ c.id }}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

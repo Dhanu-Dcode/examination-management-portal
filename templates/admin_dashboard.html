@@ -3,7 +3,7 @@
 {% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-
+<a href="{{ url_for('manage_courses') }}">Manage Courses</a>
 <div class="container mt-4">
     <h1>Admin Dashboard</h1>
     <p>Welcome, {{ current_user.username }}!</p>
