@@ -167,16 +167,55 @@ def add_examination():
         return "Access denied!", 403
     courses = course.query.all()
     if request.method == "POST":
-        course_id = request.form["course_id"]
+        course_id = int(request.form["course_id"])
         exam_name = request.form["exam_name"]
         description = request.form["description"]
         status = request.form["status"]
+        slot_start = datetime.fromisoformat(request.form["slot_creation_start"])
+        slot_end = datetime.fromisoformat(request.form["slot_creation_end"])
+        booking_start = datetime.fromisoformat(request.form["booking_start"])
+        booking_end = datetime.fromisoformat(request.form["booking_end"])
 
-        new_exam = examination(course_id=course_id, exam_name=exam_name, description=description,status=status, slot_creation_start=datetime.fromisoformat(request.form["slot_creation_start"]), slot_creation_end=datetime.fromisoformat(request.form["slot_creation_end"]), booking_start=datetime.fromisoformat(request.form["booking_start"]), booking_end=datetime.fromisoformat(request.form["booking_end"]))
-        db.add(new_exam)
+        new_exam = examination(course_id=course_id, exam_name=exam_name, description=description,status=status, slot_creation_start=slot_start, slot_creation_end=slot_end, booking_start=booking_start, booking_end=booking_end)
+        db.session.add(new_exam)
         db.session.commit()
         return redirect(url_for("manage_examinations"))
     return render_template("add_examination.html", courses=courses)
+
+@app.route("/admin/examinations/edit/<int:exam_id>", methods=["GET", "POST"])
+@login_required
+def edit_examination(exam_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_exam = examination.query.get_or_404(exam_id)
+    courses = course.query.all()
+
+    if request.method == "POST":
+
+        selected_exam.course_id = int(request.form["course_id"])
+        selected_exam.exam_name = request.form["exam_name"]
+        selected_exam.description = request.form["description"]
+        selected_exam.status = request.form["status"]
+
+        selected_exam.slot_creation_start = datetime.fromisoformat(request.form["slot_creation_start"])
+        selected_exam.slot_creation_end = datetime.fromisoformat(request.form["slot_creation_end"])
+        selected_exam.booking_start = datetime.fromisoformat(request.form["booking_start"])
+        selected_exam.booking_end = datetime.fromisoformat(request.form["booking_end"])
+
+        db.session.commit()
+        return redirect(url_for("manage_examinations"))
+    return render_template("edit_examination.html", selected_exam=selected_exam, courses=courses)
+
+@app.route("/admin/examinations/delete/<int:exam_id>", methods=["GET", "POST"])
+@login_required
+def delete_examination(exam_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_exam = examination.query.get_or_404(exam_id)
+    db.session.delete(selected_exam)
+    db.session.commit()
+
+    return redirect(url_for("manage_examinations"))
 
 @app.route("/examiner")
 @login_required

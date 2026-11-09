@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+{% block title %}Edit Examination{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Edit Examination</h2>
+    <hr>
+
+    <form method="POST">
+
+        <!-- Course -->
+        <div class="mb-3">
+            <label class="form-label">Course</label>
+            <select name="course_id" class="form-select" required>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if c.id == selected_exam.course_id %}selected{% endif %}>
+                    {{ c.course_code }} - {{ c.course_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Examination Name -->
+        <div class="mb-3">
+            <label class="form-label">Examination Name</label>
+            <input type="text" name="exam_name" class="form-control" value="{{ selected_exam.exam_name }}" required>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control">{{ selected_exam.description or '' }}</textarea>
+        </div>
+
+        <!-- Status -->
+        <div class="mb-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select" required>
+                {% for s in ["Scheduled", "Ongoing", "Completed", "Cancelled"] %}
+                <option value="{{ s }}" {% if selected_exam.status == s %}selected{% endif %}>
+                    {{ s }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Slot Creation Period -->
+        <h5>Slot Creation Period</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Slot Creation Start</label>
+            <input type="datetime-local" name="slot_creation_start" class="form-control" value="{{ selected_exam.slot_creation_start.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Slot Creation End</label>
+            <input type="datetime-local" name="slot_creation_end" class="form-control" value="{{ selected_exam.slot_creation_end.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+
+        <!-- Booking Period -->
+        <h5>Booking Period</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Booking Start</label>
+            <input type="datetime-local" name="booking_start" class="form-control" value="{{ selected_exam.booking_start.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Booking End</label>
+            <input type="datetime-local" name="booking_end" class="form-control" value="{{ selected_exam.booking_end.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Save Changes
+        </button>
+
+        <a href="{{ url_for('manage_examinations') }}" class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
