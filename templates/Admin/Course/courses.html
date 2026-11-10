@@ -3,10 +3,13 @@
 {% block title %}Manage Courses{% endblock %}
 
 {% block content %}
+<div class="container mt-4">
 <h1>Manage Course</h1>
-<a href="/admin/courses/add">Add New Course</a>
+<a href="/admin/courses/add" class="btn btn-primary mb-3">Add New Course</a>
+<p>View and manage available courses</p>
 <hr>
-<table border="1" cellpadding="10">
+<table class="table table-bordered table-striped">
+    <thead>
     <tr>
         <th>ID</th>
         <th>Course Code</th>
@@ -14,6 +17,8 @@
         <th>Description</th>
         <th>Actions</th>
     </tr>
+    </thead>
+    <tbody>
     {% for c in courses %}
     <tr>
         <td>{{ c.id }}</td>
@@ -21,12 +26,18 @@
         <td>{{ c.course_name }}</td>
         <td>{{ c.description }}</td>
         <td>
-            <a href="{{ url_for('edit_course', course_id=c.id) }}">Edit</a>
-            <form action="{{ url_for('delete_course', course_id=c.id) }}" method="POST">
-                <button type="submit">Delete</button>
+            <a href="{{ url_for('edit_course', course_id=c.id) }}" class="btn btn-primary btn-sm">Edit</a>
+            <form action="{{ url_for('delete_course', course_id=c.id) }}" method="POST" class="d-inline">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
             </form>
         </td>
     </tr>
+    {% else %}
+    <tr>
+        <td colspan="5" class="text-center">No courses available.</td>
+    </tr>
     {% endfor %}
+    </tbody>
 </table>
+</div>
 {% endblock %}

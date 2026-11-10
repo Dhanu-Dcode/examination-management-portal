@@ -214,7 +214,7 @@ def edit_examination(exam_id):
         return redirect(url_for("manage_examinations"))
     return render_template("Admin/Examination/edit_examination.html", selected_exam=selected_exam, courses=courses)
 
-@app.route("/admin/examinations/delete/<int:exam_id>", methods=["GET", "POST"])
+@app.route("/admin/examinations/delete/<int:exam_id>", methods=["POST"])
 @login_required
 def delete_examination(exam_id):
     if current_user.role != "admin":
@@ -296,6 +296,52 @@ def delete_rubric(rubric_id):
     db.session.delete(selected_rubric)
     db.session.commit()
     return redirect(url_for("manage_rubrics", exam_id=exam_id))
+
+# ADMIN - EXAMINER MANAGEMENT
+@app.route("/admin/examiners")
+@login_required
+def manage_examiners():
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    examiners = examiner_profile.query.all()
+    return render_template("Admin/Examiner/examiners.html", examiners=examiners)
+
+# APPROVE EXAMINER
+@app.route("/admin/examiners/approve/<int:examiner_id>", methods=["POST"])
+@login_required
+def approve_examiner(examiner_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_examiner = examiner_profile.query.get_or_404(examiner_id)
+    selected_examiner.approval_status = "approved"
+    db.session.commit()
+    flash("Examiner approved successfully!", "success")
+    return redirect(url_for("manage_examiners"))
+
+
+# DEACTIVATE EXAMINER
+@app.route("/admin/examiners/deactivate/<int:examiner_id>", methods=["POST"])
+@login_required
+def deactivate_examiner(examiner_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_examiner = examiner_profile.query.get_or_404(examiner_id)
+    selected_examiner.user.is_active = False
+    db.session.commit()
+    flash("Examiner deactivated successfully!", "warning")
+    return redirect(url_for("manage_examiners"))
+
+# REACTIVATE EXAMINER
+@app.route("/admin/examiners/activate/<int:examiner_id>", methods=["POST"])
+@login_required
+def activate_examiner(examiner_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_examiner = examiner_profile.query.get_or_404(examiner_id)
+    selected_examiner.user.is_active = True
+    db.session.commit()
+    flash("Examiner activated successfully!", "success")
+    return redirect(url_for("manage_examiners")) 
 
 @app.route("/examiner")
 @login_required

@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Examiners{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Manage Examiners</h2>
+    <p>View and manage registered examiners</p>
+    <hr>
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+    {% endfor %}
+
+    <table class="table table-bordered table-striped">
+        <thead>
+        
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Department</th>
+            <th>Approval</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for examiner in examiners %}
+        <tr>
+            <td>{{ examiner.id }}</td>
+            <td>{{ examiner.user.username }}</td>
+            <td>{{ examiner.user.email }}</td>
+            <td>{{ examiner.department }}</td>
+            <td>{{ examiner.approval_status }}</td>
+            <td>{{ "Active" if examiner.user.is_active else "Deactivated" }}</td>
+
+            <td>
+                {% if examiner.approval_status == "pending" %}
+                <form method="POST" action="{{ url_for('approve_examiner', examiner_id=examiner.id) }}">
+                    <button class="btn btn-success btn-sm">Approve</button>
+                </form>
+                {% endif %}
+
+                {% if examiner.user.is_active %}
+                <form method="POST" action="{{ url_for('deactivate_examiner', examiner_id=examiner.id) }}">
+                    <button class="btn btn-danger btn-sm">Deactivate</button>
+                </form>
+                {% else %}
+                <form method="POST" action="{{ url_for('activate_examiner', examiner_id=examiner.id) }}">
+                    <button class="btn btn-primary btn-sm">Activate</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7" class="text-center">No examiners registered.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    </table>
+
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back</a>
+
+</div>
+
+{% endblock %}
