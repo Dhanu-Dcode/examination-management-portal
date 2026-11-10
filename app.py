@@ -1,5 +1,5 @@
-from flask import Flask, render_template, request, redirect, url_for
-from models import (db, user, examiner_profile, course, examination, examination_slot, booking)
+from flask import Flask, render_template, request, redirect, url_for,flash
+from models import (db, user, examiner_profile, course, examination, examination_slot, booking, examination_rubric)
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from datetime import datetime
@@ -24,7 +24,14 @@ def load_user(user_id):
 
 @app.route("/")
 def home():
-    return render_template("base.html")
+    if current_user.is_authenticated:
+        if current_user.role == "admin":
+            return redirect(url_for("admin_dashboard"))
+        elif current_user.role == "examiner":
+            return redirect(url_for("examiner_dashboard"))
+        elif current_user.role == "student":
+            return redirect(url_for("student_dashboard"))
+    return render_template("home.html")
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -84,7 +91,8 @@ def login():
             elif existing_user.role == "student":
                 return redirect(url_for("student_dashboard"))
         else:
-            return "Invalid email or password!"
+            flash("Invalid email or password!", "danger")
+            return redirect(url_for("login"))
     return render_template("login.html")
 
 @app.route("/admin")
@@ -98,7 +106,7 @@ def admin_dashboard():
     t_students = user.query.filter_by(role="student").count()
     t_slots = examination_slot.query.count()
     t_bookings = booking.query.count()
-    return render_template("admin_dashboard.html", total_courses=t_courses, total_examinations=t_examinations, total_examiners=t_examiners, total_students=t_students, total_slots=t_slots, total_bookings=t_bookings)
+    return render_template("Admin/admin_dashboard.html", total_courses=t_courses, total_examinations=t_examinations, total_examiners=t_examiners, total_students=t_students, total_slots=t_slots, total_bookings=t_bookings)
 
 @app.route("/admin/courses")
 @login_required
@@ -106,7 +114,7 @@ def manage_courses():
     if current_user.role != "admin":
         return "Access denied!", 403
     courses = course.query.all()
-    return render_template("courses.html", courses=courses)
+    return render_template("Admin/Course/courses.html", courses=courses)
 
 @app.route("/admin/courses/add", methods=["GET", "POST"])
 @login_required
@@ -126,7 +134,7 @@ def add_course():
         db.session.commit()
 
         return redirect(url_for("manage_courses"))
-    return render_template("add_course.html")
+    return render_template("Admin/Course/add_course.html")
 
 @app.route("/admin/courses/edit/<int:course_id>", methods=["GET", "POST"])
 @login_required
@@ -140,7 +148,7 @@ def edit_course(course_id):
         selected_course.description = request.form["description"]
         db.session.commit()
         return redirect(url_for("manage_courses"))
-    return render_template("edit_course.html", selected_course=selected_course)
+    return render_template("Admin/Course/edit_course.html", selected_course=selected_course)
 
 @app.route("/admin/courses/delete/<int:course_id>", methods=["POST"])
 @login_required
@@ -158,7 +166,7 @@ def manage_examinations():
     if current_user.role != "admin":
         return "Access denied", 403
     examinations = examination.query.all()
-    return render_template("examinations.html", examinations=examinations)
+    return render_template("Admin/Examination/examinations.html", examinations=examinations)
 
 @app.route("/admin/examinations/add", methods=["GET", "POST"])
 @login_required
@@ -180,7 +188,7 @@ def add_examination():
         db.session.add(new_exam)
         db.session.commit()
         return redirect(url_for("manage_examinations"))
-    return render_template("add_examination.html", courses=courses)
+    return render_template("Admin/Examination/add_examination.html", courses=courses)
 
 @app.route("/admin/examinations/edit/<int:exam_id>", methods=["GET", "POST"])
 @login_required
@@ -204,7 +212,7 @@ def edit_examination(exam_id):
 
         db.session.commit()
         return redirect(url_for("manage_examinations"))
-    return render_template("edit_examination.html", selected_exam=selected_exam, courses=courses)
+    return render_template("Admin/Examination/edit_examination.html", selected_exam=selected_exam, courses=courses)
 
 @app.route("/admin/examinations/delete/<int:exam_id>", methods=["GET", "POST"])
 @login_required
@@ -216,6 +224,78 @@ def delete_examination(exam_id):
     db.session.commit()
 
     return redirect(url_for("manage_examinations"))
+
+# VIEW EXAMINATION RUBRICS
+@app.route("/admin/examinations/<int:exam_id>/rubrics")
+@login_required
+def manage_rubrics(exam_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_exam = examination.query.get_or_404(exam_id)
+    rubrics = examination_rubric.query.filter_by(examination_id=exam_id).all()
+    return render_template("Admin/Rubric/rubrics.html", selected_exam=selected_exam, rubrics=rubrics)
+
+@app.route("/admin/examinations/<int:exam_id>/rubrics/add", methods=["GET", "POST"])
+@login_required
+def add_rubric(exam_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_exam = examination.query.get_or_404(exam_id)
+    if request.method == "POST":
+        criterion = request.form["criterion"].strip()
+        description = request.form["description"]
+
+        try:
+            max_marks = float(request.form["max_marks"])
+        except (ValueError, TypeError):
+            return "Invalid maximum marks!", 400
+
+        if not criterion or max_marks <= 0:
+            return "Invalid rubric details!", 400
+        new_rubric = examination_rubric(examination_id=exam_id, criterion=criterion, description=description, max_marks=max_marks)
+        db.session.add(new_rubric)
+        db.session.commit()
+        return redirect(url_for("manage_rubrics", exam_id=exam_id))
+    return render_template("Admin/Rubric/add_rubric.html", selected_exam=selected_exam)
+
+@app.route("/admin/rubrics/edit/<int:rubric_id>", methods=["GET", "POST"])
+@login_required
+def edit_rubric(rubric_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_rubric = examination_rubric.query.get_or_404(rubric_id)
+    selected_exam = examination.query.get_or_404(selected_rubric.examination_id)
+
+    if request.method == "POST":
+        criterion = request.form["criterion"].strip()
+        description = request.form["description"]
+
+        try:
+            max_marks = float(request.form["max_marks"])
+        except(ValueError, TypeError):
+            return "Invalid maximum marks!!", 400
+
+        if not criterion or max_marks <= 0:
+            return "Invalid rubric details!", 400
+        
+        selected_rubric.criterion = criterion
+        selected_rubric.description = description
+        selected_rubric.max_marks = max_marks
+
+        db.session.commit()
+        return redirect(url_for("manage_rubrics", exam_id=selected_exam.id))
+    return render_template("Admin/Rubric/edit_rubric.html", selected_rubric=selected_rubric, selected_exam=selected_exam)
+
+@app.route("/admin/rubrics/delete/<int:rubric_id>", methods=["POST"])
+@login_required
+def delete_rubric(rubric_id):
+    if current_user.role != "admin":
+        return "Access denied!", 403
+    selected_rubric = examination_rubric.query.get_or_404(rubric_id)
+    exam_id = selected_rubric.examination_id
+    db.session.delete(selected_rubric)
+    db.session.commit()
+    return redirect(url_for("manage_rubrics", exam_id=exam_id))
 
 @app.route("/examiner")
 @login_required
