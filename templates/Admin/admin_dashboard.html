@@ -3,12 +3,19 @@
 {% block title %}Admin Dashboard{% endblock %}
 
 {% block content %}
-<a href="{{ url_for('manage_courses') }}">Manage Courses</a>
-<a href="{{ url_for('manage_examinations') }}">Manage Examinations</a>
-<a href="{{ url_for('manage_examiners') }}">Manage Examiners</a>
 <div class="container mt-4">
     <h1>Admin Dashboard</h1>
     <p>Welcome, {{ current_user.username }}!</p>
+    <div class="mb-4">
+        <a href="{{ url_for('manage_courses') }}">Courses</a>
+        <a href="{{ url_for('manage_examinations') }}">Examinations</a>
+        <a href="{{ url_for('manage_examiners') }}">Examiners</a>
+        <a href="{{ url_for('manage_slots') }}">Slots</a>
+        <a href="{{ url_for('manage_bookings') }}">Bookings</a>
+        <a href="{{ url_for('manage_students') }}">Students</a>
+        <a href="{{ url_for('historical_records') }}">Records</a>
+
+    </div>
     <hr>
     <h3>System Overview</h3>
     <div class="row mt-3">

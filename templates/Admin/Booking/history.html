@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Historical Records{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Historical Records</h2>
+    <p>View previous examination bookings and evaluation records</p>
+    <hr>
+    <form method="GET" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control" placeholder="Search by student, booking ID, course or examination" value="{{ search }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{{ url_for('historical_records') }}" class="btn btn-primary">Clear</a>
+        </div>
+    </form>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Examination</th>
+                <th>Examiner</th>
+                <th>Exam Date</th>
+                <th>Status</th>
+                <th>Marks</th>
+                <th>Remarks</th>
+                <th>Evaluated At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in history %}
+            <tr>
+                <td>{{ record.id }}</td>
+                <td>{{ record.student.username }}</td>
+                <td>{{ record.slot.examination.course.course_code }}</td>
+                <td>{{ record.slot.examination.exam_name }}</td>
+                <td>{{ record.slot.examiner.user.username }}</td>
+                <td>{{ record.slot.start_time }}</td>
+                <td>{{ record.status }}</td>
+                {% if record.evaluation %}
+                    <td>{{ record.evaluation.marks }}</td>
+                    <td>{{ record.evaluation.remarks or "No remarks" }}</td>
+                    <td>{{ record.evaluation.evaluated_at }}</td>
+                {% else %}
+                    <td>Not evaluated</td>
+                    <td>--</td>
+                    <td>--</td>
+                {% endif %}
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" class="text-center">
+                    No historical records found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

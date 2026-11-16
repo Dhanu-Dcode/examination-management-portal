@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Manage Bookings{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Manage Bookings</h2>
+    <p>View all student examination bookings</p>
+    <hr>
+    <form method="GET" class="mb-3">
+        <div class="input-group">
+            <input type="text" name="search" class="form-control" placeholder="Search student, course, examination or status..." value="{{ search }}">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a href="{{ url_for('manage_bookings') }}" class="btn btn-primary">Clear</a>
+        </div>
+    </form>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Student</th>
+                <th>Course</th>
+                <th>Examination</th>
+                <th>Examiner</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+                <th>Booked At</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.student.username }}</td>
+                <td>{{ b.slot.examination.course.course_code }}</td>
+                <td>{{ b.slot.examination.exam_name }}</td>
+                <td>{{ b.slot.examiner.user.username }}</td>
+                <td>{{ b.slot.start_time }}</td>
+                <td>{{ b.slot.end_time }}</td>
+                <td>{{ b.status }}</td>
+                <td>{{ b.booked_at }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('reschedule_booking', booking_id=b.id) }}">
+                        <select name="slot_id" class="form-select mb-2" required>
+                            <option value="">Select new slot</option>
+                            {% for s in slots %}
+                                {% if s.examination_id == b.slot.examination_id and s.id != b.slot_id %}
+                                    <option value="{{ s.id }}">
+                                        {{ s.start_time }} - {{ s.end_time }}
+                                        ({{ s.examiner.user.username }})
+                                    </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-warning btn-sm">Reschedule</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="10" class="text-center">
+                    No bookings found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
