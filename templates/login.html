@@ -16,15 +16,15 @@
         {% endfor %}
     {% endif %}
 {% endwith %}
-
-<form method="POST">
-    <label class="form-label">Email:</label>
-    <input type="email" name="email" required>
-    <br><br>
-    <label class="form-label">Password:</label>
-    <input type="password" name="password" required>
-    <br><br>
-    <button type="submit" value="Login">Login</button>
-</form>
-
+<div class="container mt-4">
+    <form method="POST">
+        <label class="form-label">Email:</label>
+        <input type="email" name="email" class="form-control" required>
+        <br>
+        <label class="form-label">Password:</label>
+        <input type="password" name="password" class="form-control" required>
+        <br>
+        <button type="submit" class="btn btn-primary">Login</button>
+    </form>
+</div>
 {% endblock %}
