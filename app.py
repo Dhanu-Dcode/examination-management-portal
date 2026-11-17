@@ -299,7 +299,6 @@ def delete_rubric(rubric_id):
     db.session.commit()
     return redirect(url_for("manage_rubrics", exam_id=exam_id))
 
-# ADMIN - EXAMINER MANAGEMENT
 @app.route("/admin/examiners")
 @login_required
 def manage_examiners():
@@ -308,7 +307,6 @@ def manage_examiners():
     examiners = examiner_profile.query.all()
     return render_template("Admin/Examiner/examiners.html", examiners=examiners)
 
-# APPROVE EXAMINER
 @app.route("/admin/examiners/approve/<int:examiner_id>", methods=["POST"])
 @login_required
 def approve_examiner(examiner_id):
@@ -320,8 +318,6 @@ def approve_examiner(examiner_id):
     flash("Examiner approved successfully!", "success")
     return redirect(url_for("manage_examiners"))
 
-
-# DEACTIVATE EXAMINER
 @app.route("/admin/examiners/deactivate/<int:examiner_id>", methods=["POST"])
 @login_required
 def deactivate_examiner(examiner_id):
@@ -333,7 +329,7 @@ def deactivate_examiner(examiner_id):
     flash("Examiner deactivated successfully!", "warning")
     return redirect(url_for("manage_examiners"))
 
-# REACTIVATE EXAMINER
+
 @app.route("/admin/examiners/activate/<int:examiner_id>", methods=["POST"])
 @login_required
 def activate_examiner(examiner_id):
@@ -578,7 +574,73 @@ def examiner_examinations():
 def student_dashboard():
     if current_user.role != "student":
         return "Access denied!", 403
-    return "Welcome to the Student Dashboard!"
+    bookings = booking.query.filter_by(student_id=current_user.id).order_by(booking.booked_at.desc()).all()
+    total_bookings = len(bookings)
+    upcoming_bookings = booking.query.join(examination_slot).filter(booking.student_id == current_user.id, examination_slot.start_time >= datetime.now(), booking.status != "Cancelled").count()
+    completed_bookings = booking.query.join(examination_slot).filter(booking.student_id == current_user.id, examination_slot.end_time < datetime.now()).count()
+    return render_template("Student/student_dashboard.html", bookings=bookings, total_bookings=total_bookings, upcoming_bookings=upcoming_bookings, completed_bookings=completed_bookings)
+
+@app.route("/student/examinations")
+@login_required
+def student_examinations():
+    if current_user.role != "student":
+        return "Access denied!", 403
+    current_time = datetime.now()
+    examinations = examination.query.filter( examination.status == "Ongoing", examination.booking_start <= current_time, examination.booking_end >= current_time).all()
+    return render_template("Student/student_examinations.html", examinations=examinations)
+
+@app.route("/student/slots/<int:exam_id>")
+@login_required
+def student_slots(exam_id):
+    if current_user.role != "student":
+        return "Access denied!", 403
+    current_time = datetime.now()
+    selected_exam = examination.query.filter(examination.id == exam_id, examination.status == "Ongoing", examination.booking_start <= current_time, examination.booking_end >= current_time).first_or_404()
+    slots = examination_slot.query.filter(examination_slot.examination_id == exam_id, examination_slot.status == "Available", examination_slot.start_time > current_time).all()
+    available_slots = [slot for slot in slots if booking.query.filter_by(slot_id=slot.id).count() < slot.capacity]
+    return render_template("Student/student_slots.html", selected_exam=selected_exam, slots=available_slots)
+
+@app.route("/student/book/<int:slot_id>")
+@login_required
+def student_book_slot(slot_id):
+    if current_user.role != "student":
+        return "Access denied!", 403
+    current_time = datetime.now()
+    slot = examination_slot.query.get_or_404(slot_id)
+    exam = examination.query.filter(examination.id == slot.examination_id, examination.status == "Ongoing", examination.booking_start <= current_time, examination.booking_end >= current_time).first()
+    existing_booking = booking.query.filter_by(student_id=current_user.id, slot_id=slot.id).first()
+    total_bookings = booking.query.filter_by(slot_id=slot.id).count()
+    if slot.status != "Available":
+        flash("This slot is not available!", "danger")
+        return redirect(url_for("student_dashboard"))
+    elif slot.start_time <= current_time:
+        flash("This slot has already started!", "danger")
+        return redirect(url_for("student_dashboard"))
+    
+    if not exam:
+        flash("Booking period has ended!", "danger")
+        return redirect(url_for("student_dashboard"))
+    elif existing_booking:
+        flash("You have already booked this slot!", "warning")
+        return redirect(url_for("student_slots", exam_id=slot.examination_id))
+    
+    elif total_bookings >= slot.capacity:
+        flash("This slot is full!", "danger")
+        return redirect(url_for("student_slots", exam_id=slot.examination_id))
+
+    new_booking = booking(student_id=current_user.id, slot_id=slot.id, status="Confirmed")
+    db.session.add(new_booking)
+    db.session.commit()
+    flash("Examination slot booked successfully!", "success")
+    return redirect(url_for("student_dashboard"))
+
+@app.route("/student/bookings")
+@login_required
+def student_bookings():
+    if current_user.role != "student":
+        return "Access denied!", 403
+    bookings = booking.query.filter_by(student_id=current_user.id).order_by(booking.booked_at.desc()).all()
+    return render_template("Student/student_bookings.html", bookings=bookings)
 
 @app.route("/admin/students")
 @login_required

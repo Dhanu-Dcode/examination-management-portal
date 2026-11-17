@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Student Dashboard</h2>
+    <p>Welcome, <strong>{{ current_user.username }}</strong>!</p>
+    <h5>Dashboard Overview</h5>
+    <hr>
+    <a href="{{ url_for('student_examinations') }}">Examinations</a>
+    <a href="{{ url_for('student_bookings') }}">My Bookings</a>
+    <div class="row mt-3">
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h3>{{ total_bookings }}</h3>
+                <p>Total Bookings</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h3>{{ upcoming_bookings }}</h3>
+                <p>Upcoming Bookings</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h3>{{ completed_bookings }}</h3>
+                <p>Completed Bookings</p>
+            </div>
+        </div>
+    </div>
+    <hr>
+    <h5>Latest 5 Bookings</h5>
+    {% if bookings %}
+    <table class="table table-bordered mt-3">
+         <thead>
+            <tr>
+                <th>Examination</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Status</th>
+            </tr>
+         </thead>
+         <tbody>
+            {% for b in bookings[:5] %}
+            <tr>
+                <td>{{ b.slot.examination.exam_name }}</td>
+                <td>{{ b.slot.start_time }}</td>
+                <td>{{ b.slot.end_time }}</td>
+                <td>{{ b.status }}</td>
+            </tr>
+            {% endfor %}
+         </tbody>
+    </table>
+    {% else %}
+        <p>No bookings yet</p>
+    {% endif %}
+</div>
+{% endblock %}

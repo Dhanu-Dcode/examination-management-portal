@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Available Slots{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Available Slots</h2>
+    <p><strong>Examination:</strong> {{ selected_exam.exam_name }}</p>
+    <hr>
+    {% if slots %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Examiner</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Capacity</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slot in slots %}
+            <tr>
+                <td>{{ slot.examiner.user.username }}</td>
+                <td>{{ slot.start_time }}</td>
+                <td>{{ slot.end_time }}</td>
+                <td>{{ slot.capacity - slot.bookings|length }} remaining</td>
+                <td>
+                    <a href="{{ url_for('student_book_slot', slot_id=slot.id) }}" class="btn btn-primary btn-sm">Book Slot</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No available slots for this examination</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Available Examinations{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Available Examinations</h2>
+    <p>View examinations currently accepting bookings</p>
+    <hr>
+    {% if examinations %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Examination</th>
+                <th>Course</th>
+                <th>Description</th>
+                <th>Booking Deadline</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for exam in examinations %}
+            <tr>
+                <td>{{ exam.exam_name }}</td>
+                <td>{{ exam.course.course_name }}</td>
+                <td>{{ exam.description }}</td>
+                <td>{{ exam.booking_end }}</td>
+                <td>
+                    <a href="{{ url_for('student_slots', exam_id=exam.id) }}" class="btn btn-primary btn-sm">Slots</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No examinations are currently accepting bookings</p>
+    {% endif %}
+</div>
+{% endblock %}
