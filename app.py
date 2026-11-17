@@ -72,7 +72,8 @@ def register():
             db.session.add(new_profile)
 
         db.session.commit()
-        return "Registration successful!"
+        flash("Registered", "Sucess")
+        return redirect(url_for("login"))
 
     return render_template("register.html")
 
@@ -443,7 +444,134 @@ def examiner_dashboard():
     slots = examination_slot.query.filter_by(examiner_id=profile.id).order_by(examination_slot.start_time).all()
     total_slots = len(slots)
     total_bookings = booking.query.join(examination_slot).filter(examination_slot.examiner_id == profile.id, db.func.lower(booking.status) != "cancelled").count()
-    return render_template("Examiner/dashboard.html", profile=profile, slots=slots, total_slots=total_slots, total_bookings=total_bookings)
+    upcoming_slots = examination_slot.query.filter(examination_slot.examiner_id == profile.id, examination_slot.start_time >= datetime.now(), examination_slot.end_time >= datetime.now()).count()
+    completed_slots =  examination_slot.query.filter(examination_slot.examiner_id == profile.id, examination_slot.end_time < datetime.now()).count()
+    return render_template("Examiner/examiner_dashboard.html", profile=profile, slots=slots, total_slots=total_slots, total_bookings=total_bookings, upcoming_slots=upcoming_slots, completed_slots=completed_slots)
+
+@app.route("/examiner/slots/add", methods=["GET", "POST"])
+@login_required
+def examiner_add_slot():
+    if current_user.role != "examiner":
+        return "Access denied!", 403
+    profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
+
+    if not profile or profile.approval_status != "approved":
+        flash("Your account is pending approval", "warning")
+        return redirect(url_for("examiner_dashboard"))
+    
+    current_time = datetime.now()
+    examinations = examination.query.filter(examination.slot_creation_start <= current_time, examination.slot_creation_end >= current_time).all()
+    if request.method == "POST":
+        try:
+            examination_id = int(request.form.get("examination_id"))
+            start_time = datetime.strptime(request.form.get("start_time"), "%Y-%m-%dT%H:%M")
+            end_time = datetime.strptime(request.form.get("end_time"), "%Y-%m-%dT%H:%M")
+            capacity = int(request.form.get("capacity"))
+        except (ValueError, TypeError):
+            flash("Please enter valid slot details!", "danger")
+            return redirect(url_for("examiner_add_slot"))
+
+        selected_exam = examination.query.filter(examination.id == examination_id, examination.slot_creation_start <= current_time, examination.slot_creation_end >= current_time).first()
+        if not selected_exam:
+            flash("Invalid examination or slot creation period has ended!", "danger")
+            return redirect(url_for("examiner_add_slot"))
+        elif start_time <= current_time or end_time <= start_time:
+            flash("Please enter valid start and end times!", "danger")
+            return redirect(url_for("examiner_add_slot"))
+        elif capacity <= 0:
+            flash("Capacity must be greater than zero!", "danger")
+            return redirect(url_for("examiner_add_slot"))
+
+        new_slot = examination_slot(examination_id=selected_exam.id, examiner_id=profile.id, start_time=start_time, end_time=end_time, capacity=capacity, status="Available")
+        db.session.add(new_slot)
+        db.session.commit()
+        flash("Slot Have been created successfully!", "success")
+        return redirect(url_for("examiner_dashboard"))
+    return render_template("Examiner/add_slot_examiner.html", examinations=examinations)
+
+@app.route("/examiner/slots")
+@login_required
+def examiner_slots():
+    if current_user.role != "examiner":
+        return "Access denied!", 403
+    profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
+    if not profile or profile.approval_status != "approved":
+        flash("Your account is pending approval", "warning")
+        return redirect(url_for("examiner_dashboard"))
+    slots = examination_slot.query.filter_by(examiner_id=profile.id).order_by(examination_slot.start_time).all()
+    return render_template("Examiner/my_exam_slots.html", slots=slots)
+
+@app.route("/examiner/slots/edit/<int:slot_id>", methods=["GET", "POST"])
+@login_required
+def examiner_edit_slot(slot_id):
+    if current_user.role != "examiner":
+        return "Access denied!", 403
+    profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
+    if not profile or profile.approval_status != "approved":
+        flash("Your account is pending approval", "warning")
+        return redirect(url_for("examiner_dashboard"))
+    slot = examination_slot.query.filter_by(id=slot_id, examiner_id=profile.id).first_or_404()
+    active_bookings = booking.query.filter(booking.slot_id == slot.id, db.func.lower(booking.status) != "cancelled").count()
+    if request.method == "POST":
+        try:
+            start_time = datetime.strptime(request.form.get("start_time"), "%Y-%m-%dT%H:%M")
+            end_time = datetime.strptime(request.form.get("end_time"), "%Y-%m-%dT%H:%M")
+            capacity = int(request.form.get("capacity"))
+        except (ValueError, TypeError):
+            flash("Please enter valid slot details!", "danger")
+            return redirect(url_for("examiner_edit_slot", slot_id=slot.id))
+        if start_time <= datetime.now() or end_time <= start_time:
+            flash("This examination slot has already been completed and cannot be modified!", "danger")
+            return redirect(url_for("examiner_edit_slot", slot_id=slot.id))
+        elif capacity <= 0 or capacity < active_bookings:
+            flash("Capacity cannot be less than existing bookings!", "danger")
+            return redirect(url_for("examiner_edit_slot", slot_id=slot.id))
+        slot.start_time = start_time
+        slot.end_time = end_time
+        slot.capacity = capacity
+        db.session.commit()
+        flash("Examination slot updated successfully!", "success")
+        return redirect(url_for("examiner_slots"))
+    return render_template("Examiner/edit_slot_examiner.html", slot=slot)
+
+@app.route("/examiner/slots/delete/<int:slot_id>", methods=["POST"])
+@login_required
+def examiner_delete_slot(slot_id):
+    if current_user.role != "examiner":
+        return "Access denied!", 403
+    profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
+
+    if not profile or profile.approval_status != "approved":
+        flash("Your account is pending approval", "warning")
+        return redirect(url_for("examiner_dashboard"))
+    
+    slot = examination_slot.query.filter_by(id=slot_id, examiner_id=profile.id).first_or_404()
+    existing_bookings = booking.query.filter_by(slot_id=slot.id).first()
+    if slot.end_time < datetime.now():
+        flash("Completed slots cannot be deleted!", "danger")
+        return redirect(url_for("examiner_slots"))
+    
+    elif existing_bookings:
+        flash("Cannot delete a slot that has existing bookings!", "danger")
+        return redirect(url_for("examiner_slots"))
+    
+    db.session.delete(slot)
+    db.session.commit()
+
+    flash("Examination slot deleted successfully!", "success")
+    return redirect(url_for("examiner_slots"))
+
+@app.route("/examiner/examinations")
+@login_required
+def examiner_examinations():
+    if current_user.role != "examiner":
+        return "Access denied!", 403
+    profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
+    if not profile or profile.approval_status != "approved":
+        flash("Your account is pending approval", "warning")
+        return redirect(url_for("examiner_dashboard"))
+    examinations = examination.query.join(examination_slot).filter(examination_slot.examiner_id == profile.id).distinct().all()
+    return render_template("Examiner/my_examinations.html", examinations=examinations)
 
 @app.route("/student")
 @login_required
@@ -468,7 +596,8 @@ def manage_students():
 @login_required
 def logout():
     logout_user()
-    return "Logged out successfully!"
+    flash("Logged Out Successfully!", "success")
+    return redirect(url_for("home")) 
 
 if __name__ == "__main__":
     app.run(debug=True)
