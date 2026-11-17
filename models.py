@@ -65,6 +65,7 @@ class course(db.Model):
     description = db.Column(db.Text, nullable=True)
     examinations = db.relationship('examination', backref='course')
 
+
 class booking(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     student_id = db.Column(db.Integer(), db.ForeignKey('user.id'), nullable=False)
