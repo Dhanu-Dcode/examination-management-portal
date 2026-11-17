@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Examination Slots{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>My Examination Slots</h2>
+    <p>View and manage your examination slots</p>
+    <hr>
+    <a href="{{ url_for('examiner_add_slot') }}" class="btn btn-primary mb-3">Add New Slot</a>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Slot ID</th>
+                <th>Examination</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slot in slots %}
+            <tr>
+                <td>{{ slot.id }}</td>
+                <td>{{ slot.examination.exam_name }}</td>
+                <td>{{ slot.start_time }}</td>
+                <td>{{ slot.end_time }}</td>
+                <td>{{ slot.capacity }}</td>
+                <td>{{ slot.status }}</td>
+                <td>
+                    <a href="{{ url_for('examiner_edit_slot', slot_id=slot.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <form method="POST" action="{{ url_for('examiner_delete_slot', slot_id=slot.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">
+                    No examination slots found
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

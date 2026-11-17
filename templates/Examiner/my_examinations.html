@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Examinations{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>My Examinations</h2>
+    <p>View examinations assigned to you</p>
+    <hr>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Examination ID</th>
+                <th>Examination Name</th>
+                <th>Course</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for exam in examinations %}
+            <tr>
+                <td>{{ exam.id }}</td>
+                <td>{{ exam.exam_name }}</td>
+                <td>{{ exam.course.course_name }}</td>
+                <td>{{ exam.status }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center">
+                    No examinations assigned
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

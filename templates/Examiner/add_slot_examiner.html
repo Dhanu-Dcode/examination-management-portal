@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Add Examination Slot{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Add Examination Slot</h2>
+    <p>Create a new slot for an assigned examination</p>
+    <hr>
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Select Examination:</label>
+            <select name="examination_id" class="form-control" required>
+                <option value="">Select an Examination</option>
+                {% for exam in examinations %}
+                <option value="{{ exam.id }}">
+                    {{ exam.exam_name }}
+                </option>
+                {% endfor %}
+
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Start Time:</label>
+             <input type="datetime-local" name="start_time" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">End Time:</label>
+            <input type="datetime-local" name="end_time" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Maximum Student Capacity:</label>
+            <input type="number" name="capacity" class="form-control" min="1" placeholder="Enter maximum number of students" required>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            Create Slot
+        </button>
+        <a href="{{ url_for('examiner_dashboard') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

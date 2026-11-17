@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Edit Examination Slot{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Edit Examination Slot</h2>
+    <p>Update your examination slot details</p>
+    <hr>
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Examination:</label>
+            <input type="text" class="form-control" value="{{ slot.examination.exam_name }}" disabled>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Start Time:</label>
+            <input type="datetime-local" name="start_time" class="form-control" value="{{ slot.start_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">End Time:</label>
+            <input type="datetime-local" name="end_time" class="form-control" value="{{ slot.end_time.strftime('%Y-%m-%dT%H:%M') }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Maximum Student Capacity:</label>
+            <input type="number" name="capacity" class="form-control" min="1" value="{{ slot.capacity }}" required>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            Update Slot
+        </button>
+        <a href="{{ url_for('examiner_slots') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
