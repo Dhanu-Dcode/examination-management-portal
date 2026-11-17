@@ -159,8 +159,12 @@ def  delete_course(course_id):
     if current_user.role != "admin":
         return "Access denied!", 403
     selected_course = course.query.get_or_404(course_id)
+    if examination.query.filter_by(course_id=selected_course.id).first():
+        flash("Cannot delete this course because examinations are linked to it!", "danger")
+        return redirect(url_for("manage_courses"))
     db.session.delete(selected_course)
     db.session.commit()
+    flash("Course deleted successfully!", "success")
     return redirect(url_for("manage_courses"))
 
 @app.route("/admin/examinations")
@@ -223,12 +227,17 @@ def delete_examination(exam_id):
     if current_user.role != "admin":
         return "Access denied!", 403
     selected_exam = examination.query.get_or_404(exam_id)
+    if selected_exam.rubrics:
+        flash("Cannot delete this examination because rubrics are linked to it!", "danger")
+        return redirect(url_for("manage_examinations"))
+    if selected_exam.slots:
+        flash("Cannot delete this examination because slots are linked to it!", "danger")
+        return redirect(url_for("manage_examinations"))
     db.session.delete(selected_exam)
     db.session.commit()
-
+    flash("Examination deleted successfully!", "success")
     return redirect(url_for("manage_examinations"))
 
-# VIEW EXAMINATION RUBRICS
 @app.route("/admin/examinations/<int:exam_id>/rubrics")
 @login_required
 def manage_rubrics(exam_id):
