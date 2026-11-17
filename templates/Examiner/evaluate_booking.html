@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Evaluate Student{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Evaluate Student</h2>
+    <hr>
+
+    <p><strong>Student:</strong> {{ booking.student.username }}</p>
+    <p><strong>Examination:</strong> {{ booking.slot.examination.exam_name }}</p>
+    <p><strong>Course:</strong> {{ booking.slot.examination.course.course_name }}</p>
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Marks</label>
+            <input type="number" name="marks" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Remarks</label>
+            <textarea name="remarks" class="form-control" rows="4"></textarea>  
+        </div>
+        <button type="submit" class="btn btn-success">
+            Submit Evaluation
+        </button>
+        <a href="{{ url_for('examiner_completed_bookings') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Completed Bookings{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Completed Examination Bookings</h2>
+    <p>View students who have completed their examinations.</p>
+    <hr>
+    {% if bookings %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Examination</th>
+                <th>Course</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.student.username }}</td>
+                <td>{{ b.slot.examination.exam_name }}</td>
+                <td>{{ b.slot.examination.course.course_name }}</td>
+                <td>{{ b.slot.start_time }}</td>
+                <td>{{ b.slot.end_time }}</td>
+                <td>
+                    {% if b.evaluation %}
+                        <span class="badge bg-success">Evaluated</span>
+                    {% else %}
+                        <a href="{{ url_for('examiner_evaluate_booking', booking_id=b.id) }}" class="btn btn-primary btn-sm">Evaluate</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No completed bookings found</p>
+    {% endif %}
+</div>
+{% endblock %}

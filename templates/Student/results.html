@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>My Examination Results</h2>
+    <p>View your examination marks and examiner remarks.</p>
+    <hr>
+    {% if bookings %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Examination</th>
+                <th>Course</th>
+                <th>Exam Date</th>
+                <th>Evaluation Status</th>
+                <th>Marks</th>
+                <th>Remarks</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            {% if b.status != "Cancelled" %}
+            <tr>
+                <td>{{ b.slot.examination.exam_name }}</td>
+                <td>{{ b.slot.examination.course.course_name }}</td>
+                <td>{{ b.slot.start_time }}</td>
+                {% if b.evaluation %}
+                    <td><span class="badge bg-success">Evaluated</span></td>
+                    <td>{{ b.evaluation.marks }}</td>
+                    <td>{{ b.evaluation.remarks or "No remarks" }}</td>
+                {% else %}
+                    <td><span class="badge bg-warning text-dark">Pending Evaluation</span></td>
+                    <td>-</td>
+                    <td>-</td>
+                {% endif %}
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p>No examination results found</p>
+    {% endif %}
+</div>
+{% endblock %}

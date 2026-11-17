@@ -15,6 +15,7 @@
                 <th>Start Time</th>
                 <th>End Time</th>
                 <th>Status</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -26,6 +27,13 @@
                 <td>{{ b.slot.start_time }}</td>
                 <td>{{ b.slot.end_time }}</td>
                 <td>{{ b.status }}</td>
+                <td>
+                    {% if b.status != "Cancelled" and b.slot.start_time > now %}
+                        <a href="{{ url_for('student_cancel_booking', booking_id=b.id) }}" class="btn btn-danger btn-sm">Cancel</a>
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
