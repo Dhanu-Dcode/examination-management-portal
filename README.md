@@ -529,23 +529,8 @@ Some areas that could be extended in future versions include:
 
 ---
 
-## 12. Author
-
-**Dhanush Dippu Nair**
-
-B.Eng (Hons) Mechatronics Engineering — University of Wollongong in Dubai
-
-BS Degree in Data Science and Applications — IIT Madras
-
-- GitHub: [Dhanu-Dcode](https://github.com/Dhanu-Dcode)
-- LinkedIn: [Dhanush Dippu](https://www.linkedin.com/in/dhanush-dippu-b85526329/)
-
----
-
 ## Acknowledgement
 
-Developed as part of the IIT Madras BS Degree Programme — Modern Application Development I (MAD-I).
-
-This project represents practical work in Python, Flask, relational database management, backend development, authentication, and full-stack web application design.
+Developed as part of the IIT Madras BS Degree Programme — Modern Application Development I (MAD-I)
 
 **Thank you for visiting this repository!**
