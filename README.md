@@ -24,7 +24,6 @@ The project demonstrates practical implementation of backend development, databa
 9. [Installation and Setup](#9-installation-and-setup)
 10. [Current Project Status](#10-current-project-status)
 11. [Future Improvements](#11-future-improvements)
-12. [Author](#12-author)
 
 ---
 
