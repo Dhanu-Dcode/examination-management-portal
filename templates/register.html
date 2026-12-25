@@ -1,29 +1,62 @@
 {% extends "base.html" %}
-{% block title %}Student Registration{% endblock %}
+
+{% block title %}Registration{% endblock %}
+
 {% block content %}
-<div class="container mt-4">
-    <h2>Student Registration</h2>
-    <form method="POST">
-        <label>Username:</label>
-        <input type="text" name="username" class="form-control" required>
-        <br>
-        <label>Email:</label>
-        <input type="email" name="email" class="form-control" required>
-        <br>
-        <label>Password:</label>
-        <input type="password" name="password" class="form-control" required>
-        <br>
-        <label>Department:</label>
-        <input type="text" name="department" class="form-control" required>
-        <br>
-        <label>Role:</label>
-        <select name="role" class="form-select" required>
-            <option value="">Select Role</option>
-            <option value="student">Student</option>
-            <option value="examiner">Examiner</option>
-        </select>
-        <br>
-        <button type="submit" class="btn btn-primary">Register</button>
-    </form>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+
+            <div class="card shadow border-0 rounded-4 p-4">
+
+                <h2 class="text-center fw-bold mb-4">
+                    Registration
+                </h2>
+
+                <form method="POST">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username:</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Email:</label>
+                        <input type="email" name="email" class="form-control" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Password:</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Department:</label>
+                        <input type="text" name="department" class="form-control" placeholder="Enter your department" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Role:</label>
+                        <select name="role" class="form-select" required>
+                            <option value="">Select Role</option>
+                            <option value="student">Student</option>
+                            <option value="examiner">Examiner</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Register
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
 </div>
+
 {% endblock %}

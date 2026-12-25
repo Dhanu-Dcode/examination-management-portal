@@ -25,7 +25,9 @@
                 <td>{{ slot.end_time }}</td>
                 <td>{{ slot.capacity - slot.bookings|length }} remaining</td>
                 <td>
-                    <a href="{{ url_for('student_book_slot', slot_id=slot.id) }}" class="btn btn-primary btn-sm">Book Slot</a>
+                    <form action="{{ url_for('student_book_slot', slot_id=slot.id) }}" method="POST">
+                        <button type="submit" class="btn btn-primary btn-sm">Book Slot</button>
+                    </form>
                 </td>
             </tr>
             {% endfor %}

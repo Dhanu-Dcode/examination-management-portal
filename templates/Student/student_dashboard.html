@@ -7,9 +7,11 @@
     <p>Welcome, <strong>{{ current_user.username }}</strong>!</p>
     <h5>Dashboard Overview</h5>
     <hr>
-    <a href="{{ url_for('student_examinations') }}">Examinations</a>
-    <a href="{{ url_for('student_bookings') }}">My Bookings</a>
-    <a href="{{ url_for('student_results') }}">My Results</a>
+    <div class="dashboard-nav">
+        <a href="{{ url_for('student_examinations') }}">Examinations</a>
+        <a href="{{ url_for('student_bookings') }}">My Bookings</a>
+        <a href="{{ url_for('student_results') }}">My Results</a>
+    </div>
     <div class="row mt-3">
         <div class="col-md-4">
             <div class="card p-3">

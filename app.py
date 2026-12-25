@@ -87,6 +87,7 @@ def login():
         existing_user = user.query.filter_by(email=email).first()
         if existing_user and check_password_hash(existing_user.password_hash, password):
             login_user(existing_user)
+            flash("login_animation", "auth_login")
             if existing_user.role == "admin":
                 return redirect(url_for("admin_dashboard"))
             elif existing_user.role == "examiner":
@@ -401,6 +402,9 @@ def reschedule_booking(booking_id):
     if not new_slot:
         flash("Invalid slot selected!", "danger")
         return redirect(url_for("manage_bookings"))
+    elif new_slot.start_time <= datetime.now():
+        flash("Cannot reschedule to a slot that has already started!", "danger")
+        return redirect(url_for("manage_bookings"))
     elif current_booking.status.lower() == "cancelled":
         flash("Cancelled bookings cannot be rescheduled!", "danger")
         return redirect(url_for("manage_bookings"))
@@ -414,13 +418,10 @@ def reschedule_booking(booking_id):
     if booked_count >= new_slot.capacity:
         flash("Selected slot - full!!", "danger")
         return redirect(url_for("manage_bookings"))
-    
     old_slot = current_booking.slot
     current_booking.slot_id = new_slot.id
-
     old_count = booking.query.filter(booking.slot_id == old_slot.id, db.func.lower(booking.status) != "cancelled").count()
     new_count = booked_count + 1
-
     old_slot.status = "Full" if old_count >= old_slot.capacity else "Available"
     new_slot.status = "Full" if new_count >= new_slot.capacity else "Available"
     db.session.commit()
@@ -446,12 +447,12 @@ def examiner_dashboard():
         return "Access denied!", 403
     profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
     if not profile or profile.approval_status != "approved":
-        return "Your account is in Pending status. Please wait for approval!"
+        return render_template("Examiner/pending_approval.html")
     slots = examination_slot.query.filter_by(examiner_id=profile.id).order_by(examination_slot.start_time).all()
     total_slots = len(slots)
     total_bookings = booking.query.join(examination_slot).filter(examination_slot.examiner_id == profile.id, db.func.lower(booking.status) != "cancelled").count()
     upcoming_slots = examination_slot.query.filter(examination_slot.examiner_id == profile.id, examination_slot.start_time >= datetime.now(), examination_slot.end_time >= datetime.now()).count()
-    completed_slots =  examination_slot.query.filter(examination_slot.examiner_id == profile.id, examination_slot.end_time < datetime.now()).count()
+    completed_slots = examination_slot.query.join(examination).filter(examination_slot.examiner_id == profile.id, or_(examination_slot.end_time < datetime.now(), examination.status == "Completed")).count()
     return render_template("Examiner/examiner_dashboard.html", profile=profile, slots=slots, total_slots=total_slots, total_bookings=total_bookings, upcoming_slots=upcoming_slots, completed_slots=completed_slots)
 
 @app.route("/examiner/slots/add", methods=["GET", "POST"])
@@ -505,7 +506,7 @@ def examiner_slots():
         flash("Your account is pending approval", "warning")
         return redirect(url_for("examiner_dashboard"))
     slots = examination_slot.query.filter_by(examiner_id=profile.id).order_by(examination_slot.start_time).all()
-    return render_template("Examiner/my_exam_slots.html", slots=slots)
+    return render_template("Examiner/my_exam_slots.html", slots=slots, now=datetime.now())
 
 @app.route("/examiner/slots/edit/<int:slot_id>", methods=["GET", "POST"])
 @login_required
@@ -587,7 +588,7 @@ def student_dashboard():
     bookings = booking.query.filter_by(student_id=current_user.id).order_by(booking.booked_at.desc()).all()
     total_bookings = len(bookings)
     upcoming_bookings = booking.query.join(examination_slot).filter(booking.student_id == current_user.id, examination_slot.start_time >= datetime.now(), booking.status != "Cancelled").count()
-    completed_bookings = booking.query.join(examination_slot).filter(booking.student_id == current_user.id, examination_slot.end_time < datetime.now()).count()
+    completed_bookings = booking.query.join(examination_slot).join(examination).filter(booking.student_id == current_user.id, booking.status != "Cancelled", or_(examination_slot.end_time < datetime.now(), examination.status == "Completed")).count()
     return render_template("Student/student_dashboard.html", bookings=bookings, total_bookings=total_bookings, upcoming_bookings=upcoming_bookings, completed_bookings=completed_bookings)
 
 @app.route("/student/examinations")
@@ -610,7 +611,7 @@ def student_slots(exam_id):
     available_slots = [slot for slot in slots if booking.query.filter_by(slot_id=slot.id).filter(booking.status != "Cancelled").count() < slot.capacity]
     return render_template("Student/student_slots.html", selected_exam=selected_exam, slots=available_slots)
 
-@app.route("/student/book/<int:slot_id>")
+@app.route("/student/book/<int:slot_id>", methods=["POST"])
 @login_required
 def student_book_slot(slot_id):
     if current_user.role != "student":
@@ -626,20 +627,18 @@ def student_book_slot(slot_id):
     elif slot.start_time <= current_time:
         flash("This slot has already started!", "danger")
         return redirect(url_for("student_dashboard"))
-    
     if not exam:
         flash("Booking period has ended!", "danger")
         return redirect(url_for("student_dashboard"))
     elif existing_booking:
         flash("You have already booked this slot!", "warning")
         return redirect(url_for("student_slots", exam_id=slot.examination_id))
-    
     elif total_bookings >= slot.capacity:
         flash("This slot is full!", "danger")
         return redirect(url_for("student_slots", exam_id=slot.examination_id))
-
     new_booking = booking(student_id=current_user.id, slot_id=slot.id, status="Confirmed")
     db.session.add(new_booking)
+    slot.status = "Full" if total_bookings + 1 >= slot.capacity else "Available"
     db.session.commit()
     flash("Examination slot booked successfully!", "success")
     return redirect(url_for("student_dashboard"))
@@ -652,7 +651,7 @@ def student_bookings():
     bookings = booking.query.filter_by(student_id=current_user.id).order_by(booking.booked_at.desc()).all()
     return render_template("Student/student_bookings.html", bookings=bookings, now=datetime.now())
 
-@app.route("/student/cancel/<int:booking_id>")
+@app.route("/student/cancel/<int:booking_id>", methods=["POST"])
 @login_required
 def student_cancel_booking(booking_id):
     if current_user.role != "student":
@@ -665,6 +664,8 @@ def student_cancel_booking(booking_id):
         flash("You cannot cancel a booking that has already started!", "danger")
         return redirect(url_for("student_bookings"))
     selected_booking.status = "Cancelled"
+    active_bookings = booking.query.filter(booking.slot_id == selected_booking.slot_id, booking.status != "Cancelled").count()
+    selected_booking.slot.status = "Full" if active_bookings >= selected_booking.slot.capacity else "Available"
     db.session.commit()
     flash("Booking cancelled successfully!", "success")
     return redirect(url_for("student_bookings"))
@@ -679,7 +680,7 @@ def examiner_completed_bookings():
     if not profile or profile.approval_status != "approved":
         flash("Your account is pending approval", "warning")
         return redirect(url_for("examiner_dashboard"))
-    completed_bookings = booking.query.join(examination_slot).filter(examination_slot.examiner_id == profile.id, examination_slot.end_time < datetime.now(), booking.status != "Cancelled" ).order_by(examination_slot.end_time.desc()).all()
+    completed_bookings = booking.query.join(examination_slot).join(examination).filter(examination_slot.examiner_id == profile.id, booking.status != "Cancelled", or_(examination_slot.end_time < datetime.now(), examination.status == "Completed")).order_by(examination_slot.end_time.desc()).all()
     return render_template("Examiner/completed_bookings.html", bookings=completed_bookings)
 
 @app.route("/admin/students")
@@ -697,18 +698,16 @@ def manage_students():
 @app.route("/examiner/evaluate/<int:booking_id>", methods=["GET", "POST"])
 @login_required
 def examiner_evaluate_booking(booking_id):
-
     if current_user.role != "examiner":
-        return "Access denied!", 4034
+        return "Access denied!", 403
     profile = examiner_profile.query.filter_by(user_id=current_user.id).first()
-    selected_booking = booking.query.join(examination_slot).filter(booking.id == booking_id, examination_slot.examiner_id == profile.id, examination_slot.end_time < datetime.now(), booking.status != "Cancelled").first_or_404()
     if not profile or profile.approval_status != "approved":
         flash("Your account is pending approval", "warning")
         return redirect(url_for("examiner_dashboard"))
-    elif selected_booking.evaluation:
+    selected_booking = booking.query.join(examination_slot).join(examination).filter(booking.id == booking_id, examination_slot.examiner_id == profile.id, or_(examination_slot.end_time < datetime.now(), examination.status == "Completed"), booking.status != "Cancelled").first_or_404()
+    if selected_booking.evaluation:
         flash("This booking has already been evaluated.", "warning")
         return redirect(url_for("examiner_completed_bookings"))
-
     if request.method == "POST":
         try:
             marks = float(request.form.get("marks"))
@@ -718,6 +717,10 @@ def examiner_evaluate_booking(booking_id):
         remarks = request.form.get("remarks")
         if marks < 0:
             flash("Marks cannot be negative.", "danger")
+            return redirect(url_for("examiner_evaluate_booking", booking_id=booking_id))
+        total_max_marks = sum(r.max_marks for r in selected_booking.slot.examination.rubrics)
+        if selected_booking.slot.examination.rubrics and marks > total_max_marks:
+            flash("Marks cannot exceed the maximum examination marks!", "danger")
             return redirect(url_for("examiner_evaluate_booking", booking_id=booking_id))
         new_evaluation = evaluation(booking_id=selected_booking.id, marks=marks, remarks=remarks)
         db.session.add(new_evaluation)
@@ -737,8 +740,8 @@ def student_results():
 @login_required
 def logout():
     logout_user()
-    flash("Logged Out Successfully!", "success")
-    return redirect(url_for("home")) 
+    flash("logout_animation", "auth_logout")
+    return redirect(url_for("home"))
 
 if __name__ == "__main__":
     app.run(debug=True)

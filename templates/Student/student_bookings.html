@@ -29,7 +29,9 @@
                 <td>{{ b.status }}</td>
                 <td>
                     {% if b.status != "Cancelled" and b.slot.start_time > now %}
-                        <a href="{{ url_for('student_cancel_booking', booking_id=b.id) }}" class="btn btn-danger btn-sm">Cancel</a>
+                        <form action="{{ url_for('student_cancel_booking', booking_id=b.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
                     {% else %}
                         -
                     {% endif %}

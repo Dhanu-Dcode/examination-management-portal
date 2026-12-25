@@ -1,0 +1,58 @@
+ {% extends "base.html" %}
+
+{% block title %}Pending Approval{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+
+            <div class="card shadow border-0 text-center p-4">
+
+                <div class="mb-3">
+                    <i class="bi bi-clock-history text-warning"
+                       style="font-size: 4rem;"></i>
+                </div>
+
+                <h2 class="mb-3">Account Awaiting Approval</h2>
+
+                <span class="badge bg-warning text-dark mb-3">
+                    Pending Approval
+                </span>
+
+                <p class="text-muted">
+                    Your examiner registration has been received successfully.
+                    However, your account has not yet been approved by the
+                    administrator.
+                </p>
+
+                <p class="text-muted">
+                    Please wait while the administrator reviews your
+                    registration. You will be able to access examiner
+                    functionalities once your account is approved.
+                </p>
+
+                <hr>
+
+                <h5 class="mb-2">What happens next?</h5>
+
+                <p class="text-muted">
+                    Once the administrator approves your account, you can
+                    log in again to access your examiner dashboard and
+                    manage your examination slots.
+                </p>
+
+                <a href="{{ url_for('home') }}"
+                   class="btn btn-primary mt-3">
+                    <i class="bi bi-house-door"></i>
+                    Back to Main Dashboard
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

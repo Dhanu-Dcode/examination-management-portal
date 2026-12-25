@@ -25,7 +25,15 @@
                 <td>{{ slot.start_time }}</td>
                 <td>{{ slot.end_time }}</td>
                 <td>{{ slot.capacity }}</td>
-                <td>{{ slot.status }}</td>
+                <td>
+                    {% if slot.examination.status == "Cancelled" %}
+                        Cancelled
+                    {% elif slot.end_time < now or slot.examination.status == "Completed" %}
+                        Completed
+                    {% else %}
+                        {{ slot.status }}
+                    {% endif %}
+                </td>
                 <td>
                     <a href="{{ url_for('examiner_edit_slot', slot_id=slot.id) }}" class="btn btn-warning btn-sm">Edit</a>
                     <form method="POST" action="{{ url_for('examiner_delete_slot', slot_id=slot.id) }}" style="display:inline;">

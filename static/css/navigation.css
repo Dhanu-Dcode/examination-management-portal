@@ -1,0 +1,33 @@
+
+/* Shared Dashboard Navigation */
+
+.dashboard-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.dashboard-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 11px 20px;
+
+    color: #e2e8f0;
+    text-decoration: none;
+
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 10px;
+
+    transition: all 0.25s ease;
+}
+
+.dashboard-nav a:hover {
+    color: #ffffff;
+    background: rgba(99, 102, 241, 0.25);
+    border-color: rgba(129, 140, 248, 0.7);
+
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.3);
+    transform: translateY(-3px);
+}
