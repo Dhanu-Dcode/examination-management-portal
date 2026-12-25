@@ -284,7 +284,27 @@ Cancelled bookings are excluded from the student's examination results.
 
 Examiner accounts initially remain pending approval. The administrator must approve an examiner before full examiner functionality becomes accessible.
 
-### 5.2 Examination Creation and Slot Management
+### 5.2 Examiner Registration and Approval Process
+
+The application implements an approval mechanism for examiner accounts to ensure that examiner-specific functionality is accessible only to administrators-approved examiners.
+
+The approval workflow operates as follows:
+
+1. A new user registers by selecting the Examiner role.
+2. The application creates the user account and an associated examiner profile.
+3. The examiner profile is initially assigned a `pending` approval status.
+4. After registration, the examiner cannot access protected examiner functionality.
+5. The examiner is directed to a dedicated Pending Approval page while awaiting administrator review.
+6. The administrator accesses the examiner management interface to review registered examiner accounts.
+7. The administrator can approve an examiner account through the available approval functionality.
+8. Once approved, the examiner profile's approval status is updated to `approved`.
+9. The examiner can then access the examiner dashboard and authorized functionality.
+
+The approval status is checked through backend access-control logic, rather than relying only on frontend restrictions.
+
+This ensures that pending examiner accounts cannot access protected examiner operations before administrator approval.
+
+### 5.3 Examination Creation and Slot Management
 
 1. The administrator manages the academic courses.
 2. Examinations are created and associated with their respective courses.
@@ -292,7 +312,7 @@ Examiner accounts initially remain pending approval. The administrator must appr
 4. Examiners are assigned to the appropriate examination slots.
 5. Students can browse eligible examinations and available slots.
 
-### 5.3 Student Booking Workflow
+### 5.4 Student Booking Workflow
 
 1. A student selects an available examination.
 2. The application displays eligible examination slots.
@@ -301,7 +321,7 @@ Examiner accounts initially remain pending approval. The administrator must appr
 5. If all checks pass, a booking record is created.
 6. The student can view the booking through the My Bookings section.
 
-### 5.4 Booking Cancellation
+### 5.5 Booking Cancellation
 
 1. The student accesses their existing bookings.
 2. The student selects an eligible booking for cancellation.
@@ -311,7 +331,7 @@ Examiner accounts initially remain pending approval. The administrator must appr
 
 This preserves the booking history while updating the slot's availability.
 
-### 5.5 Examination Evaluation Workflow
+### 5.6 Examination Evaluation Workflow
 
 1. The examiner accesses the completed examination bookings.
 2. The examiner selects an eligible booking.
