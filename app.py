@@ -3,14 +3,18 @@ from models import (db, user, examiner_profile, course, examination, examination
 from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from sqlalchemy import or_
+import os
 from datetime import datetime
 
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'emp-dev-secret-key'
-
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///maindb.db'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'emp-dev-secret-key')
+database_url = os.environ.get('DATABASE_URL', 'sqlite:///maindb.db')
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
 db.init_app(app)
 login_manager = LoginManager()
 login_manager.init_app(app)
