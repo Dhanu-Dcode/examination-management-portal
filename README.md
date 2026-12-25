@@ -394,9 +394,7 @@ MAD_1/
 ├── .gitignore
 │
 ├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
+│   └── css/
 │
 ├── templates/
 │   ├── Admin/
